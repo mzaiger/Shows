@@ -1,0 +1,59 @@
+name: Update recent shows
+
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Both show workflows share one group so they never run (or commit) at the same time.
+concurrency:
+  group: shows-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Download the last 12 months of shows
+        env:
+          TMDB_Key: ${{ secrets.TMDB_Key }}
+          OMDB_Key: ${{ secrets.OMDB_Key }}
+          OMDB_RECENT_BUDGET: "225"   # most OMDb requests this job may spend; the history job gets what is left of the day's 475
+          OMDB_DAILY_LIMIT: "500"     # Shows uses half of the OMDb key's 1,000 a day; Movies uses the other half
+          OMDB_MARGIN: "25"
+          SHOW_TYPES: "0|2|3|4"        # TMDb types kept: 0 documentary, 2 miniseries, 3 reality, 4 scripted (1 news, 5 talk show, 6 video left out; empty = all)
+        run: python shows.py recent
+
+      - name: Commit data
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data state
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Update recent shows"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            sleep $((RANDOM % 6 + 3))
+          done
+          echo "Could not push after 5 attempts." >&2
+          exit 1
