@@ -265,8 +265,8 @@ function datesHtml(m) {
   const lines = [`<b>Premiered:</b> ${esc(fmtDate(m.release) || '—')}`];
   const status = STATUS[m.status] || m.status;
   if (status) lines.push(`<b>Status:</b> ${esc(status)}`);
-  if (m.seasons) lines.push(`<b>Seasons:</b> ${esc(m.seasons)}`);
-  if (m.episodes) lines.push(`<b>Episodes:</b> ${esc(Number(m.episodes).toLocaleString('en-US'))}`);
+  const counts = [m.seasons ? `<b>Seasons:</b> ${esc(m.seasons)}` : '', m.episodes ? `<b>Episodes:</b> ${esc(Number(m.episodes).toLocaleString('en-US'))}` : ''].filter(Boolean);
+  if (counts.length) lines.push(counts.join(' · '));
   if (m.next_air && m.next_air >= today) lines.push(`<b>Next episode:</b> ${esc(fmtDate(m.next_air))}`);
   else if (m.last_air) lines.push(`<b>Last aired:</b> ${esc(fmtDate(m.last_air))}`);
   return `<p class="dates">${lines.join('<br>')}</p>`;
