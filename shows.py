@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TV Show Board data builder.   python shows.py recent    |    python shows.py history    |    python shows.py index    |    python shows.py clean
+"""TV Show Board data builder.   python shows.py recent    |    python shows.py history    |    python shows.py index    |    python shows.py clean    (new seasons: python shows_aired.py)
 
 TMDb (secret TMDB_Key): TV show lists, poster, trailer, overview, seasons and air dates, US streaming.
 OMDb (secret OMDB_Key): Rotten Tomatoes % (when OMDb has one for the show), IMDb rating, IMDb votes.
@@ -25,6 +25,7 @@ SKIP_FILE = STATE / "skipped.json"                                # TMDb ids tha
 OMDB_LIMIT = int(os.environ.get("OMDB_DAILY_LIMIT", "500"))           # half of a 1,000 a day key; Movies uses the other half
 OMDB_MARGIN = int(os.environ.get("OMDB_MARGIN", "25"))          # requests never spent (half of the 50 margin, so the two repos still leave 50)
 RECENT_BUDGET = int(os.environ.get("OMDB_RECENT_BUDGET", "225"))  # most the daily job may spend
+MONTHLY = int(os.environ.get("OMDB_MONTHLY_BUDGET", "0"))        # 0 = off. Only for an OMDb key with a monthly allowance: this repo's share of it, spent evenly over the days left in the month
 RECENT_MONTHS = int(os.environ.get("RECENT_MONTHS", "12"))      # how far back the daily job looks (by premiere date)
 RECENT_PAGES = int(os.environ.get("RECENT_PAGES", "50"))        # 20 shows per page (50 = top 1000 by popularity)
 REFRESH_DAYS = int(os.environ.get("REFRESH_DAYS", "7"))         # re-ask OMDb for a show after this
@@ -132,8 +133,18 @@ def usage_today() -> int:
     return u.get("omdb", 0) if u.get("date") == TODAY.isoformat() else 0
 
 
+def month_used() -> int:
+    u = read(STATE / "usage.json", {})
+    return u.get("month_omdb", 0) if u.get("month") == TODAY.strftime("%Y-%m") else 0
+
+
 def budget_left() -> int:
-    return max(0, OMDB_LIMIT - OMDB_MARGIN - usage_today())
+    left = max(0, OMDB_LIMIT - OMDB_MARGIN - usage_today())
+    if MONTHLY:         # a monthly allowance is spread evenly over the days left in the month (today included), so it cannot run out early
+        days_left = (date.fromisoformat(add_months(TODAY.strftime("%Y-%m"), 1) + "-01") - TODAY).days
+        today_cap = (MONTHLY - (month_used() - usage_today())) // days_left
+        left = min(left, max(0, today_cap - usage_today()))
+    return left
 
 
 # ---------- scoring ----------
@@ -172,7 +183,7 @@ def build(d: dict, old: dict | None, o: dict | None) -> dict:
         overview=d.get("overview") or "", imdb_id=(d.get("external_ids") or {}).get("imdb_id") or "",
         poster=("https://image.tmdb.org/t/p/w342" + pp) if pp else it.get("poster", ""),
         trailer=("https://www.youtube.com/watch?v=" + vids[0]["key"]) if vids else "",
-        status=d.get("status") or "", seasons=d.get("number_of_seasons") or 0,
+        status=d.get("status") or "", seasons=d.get("number_of_seasons") or 0, episodes=d.get("number_of_episodes") or 0,
         last_air=d.get("last_air_date") or "",
         next_air=(d.get("next_episode_to_air") or {}).get("air_date") or "")
     if "watch/providers" in d:      # US streaming (JustWatch data via TMDb); keep old values if TMDb didn't answer
@@ -234,12 +245,12 @@ def droppable(it: dict) -> bool:
 
 
 # ---------- storage: one file per premiere month ----------
-SCORE_COLS = ["id", "release", "rt", "imdb", "votes", "score", "st"]
+SCORE_COLS = ["id", "release", "rt", "imdb", "votes", "score", "st", "last"]
 
 
 def score_row(m: dict) -> list:
-    """One compact row per show for data/scores.json (st = 1 if on a US subscription/free-with-ads service)."""
-    return [m["id"], m["release"], m.get("rt"), m.get("imdb"), m.get("votes"), m.get("score"), 1 if m.get("stream") else 0]
+    """One compact row per show for data/scores.json (st = 1 if on a US subscription/free-with-ads service, last = last aired date)."""
+    return [m["id"], m["release"], m.get("rt"), m.get("imdb"), m.get("votes"), m.get("score"), 1 if m.get("stream") else 0, m.get("last_air") or None]
 
 
 class Store:
@@ -284,7 +295,8 @@ class Store:
 
 def checkpoint(store: Store, o: Omdb):
     store.save()
-    write(STATE / "usage.json", {"date": TODAY.isoformat(), "omdb": usage_today() + o.used})
+    write(STATE / "usage.json", {"date": TODAY.isoformat(), "omdb": usage_today() + o.used,
+                                 "month": TODAY.strftime("%Y-%m"), "month_omdb": month_used() + o.used})
     o.used = 0
 
 

@@ -263,8 +263,10 @@ const STATUS = { 'Returning Series': 'Returning', 'In Production': 'In productio
 function datesHtml(m) {
   const today = new Date().toISOString().slice(0, 10);
   const lines = [`<b>Premiered:</b> ${esc(fmtDate(m.release) || '—')}`];
-  const status = [STATUS[m.status] || m.status, m.seasons ? `${m.seasons} season${m.seasons === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  const status = STATUS[m.status] || m.status;
   if (status) lines.push(`<b>Status:</b> ${esc(status)}`);
+  if (m.seasons) lines.push(`<b>Seasons:</b> ${esc(m.seasons)}`);
+  if (m.episodes) lines.push(`<b>Episodes:</b> ${esc(Number(m.episodes).toLocaleString('en-US'))}`);
   if (m.next_air && m.next_air >= today) lines.push(`<b>Next episode:</b> ${esc(fmtDate(m.next_air))}`);
   else if (m.last_air) lines.push(`<b>Last aired:</b> ${esc(fmtDate(m.last_air))}`);
   return `<p class="dates">${lines.join('<br>')}</p>`;
