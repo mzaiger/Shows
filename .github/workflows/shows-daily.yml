@@ -37,6 +37,13 @@ jobs:
           SHOW_TYPES: "0|2|3|4"        # TMDb types kept: 0 documentary, 2 miniseries, 3 reality, 4 scripted (1 news, 5 talk show, 6 video left out; empty = all)
         run: python shows.py recent
 
+      - name: Refresh older shows that aired in the last 12 months (new seasons)
+        if: always()
+        env:
+          TMDB_Key: ${{ secrets.TMDB_Key }}
+          SHOW_TYPES: "0|2|3|4"
+        run: python shows_aired.py
+
       - name: Commit data
         if: always()
         run: |
