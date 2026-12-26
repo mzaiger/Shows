@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -165,6 +165,19 @@ let streamOnly = pref('shows_streamonly', '0') === '1';
 const rentBuyNow = m => !!m.rentbuy;
 const isStreaming = m => m.st === 1 || (Array.isArray(m.stream) && m.stream.length > 0);
 const isPremiere = m => m.tt === 1 && isStreaming(m) && m.release >= new Date(Date.now() - 12 * 30.44 * 864e5).toISOString().slice(0, 10);
+const MAJOR_STREAM_RE = /netflix|^hulu|disney|^max$|hbo|prime video|^amazon video|^amazon prime|^apple tv|paramount|showtime|peacock/;
+const hasMajorStream = m => Array.isArray(m.stream) && m.stream.some(n => MAJOR_STREAM_RE.test(providerKey(n)));
+const isRecentLowVotes = m => {
+  if (!m.release) return false;
+  const twelveMonthsAgo = new Date(Date.now() - 12 * 30.44 * 864e5).toISOString().slice(0, 10);
+  if (m.release < twelveMonthsAgo) return false;
+  return !hasNum(m.votes) || Number(m.votes) < MIN_VOTES_COUNTED; // < 1,000 or no votes
+};
+const passesStreamGate = m => {
+  if (!isRecentLowVotes(m)) return true;
+  const d = detail[m.id];
+  return d ? hasMajorStream(d) : false;
+}; 
 let favs = new Set((() => { try { return JSON.parse(pref('shows_favs', '[]')); } catch { return []; } })());
 let index = null, items = [], shown = BATCH, lastKey = '', more = false, lastLen = 0, renderGen = 0;
 const detail = {};   // id -> full show (poster, summary, trailer...), filled from month files as cards are needed
@@ -193,6 +206,9 @@ async function getJson(url) {
 // time frame at once. The full card details (poster, summary, trailer...) come from the month files, and only for
 // the cards actually shown, so scrolling pulls in a few files at a time instead of every month up front.
 async function loadData(force) {
+  const cutoff12m = new Date(Date.now() - 12 * 30.44 * 864e5).toISOString().slice(0, 7);
+  const recentMonths = [...new Set(items.filter(m => m.release && m.release.slice(0, 7) >= cutoff12m).map(m => m.release.slice(0, 7)))].filter(ym => !shards[ym]);
+  for (let i = 0; i < recentMonths.length; i += 6) await Promise.all(recentMonths.slice(i, i + 6).map(loadShard));
   if (force) { Object.keys(shards).forEach(k => delete shards[k]); Object.keys(detail).forEach(k => delete detail[k]); }
   const d = await getJson('data/scores.json');
   if (d && Array.isArray(d.rows)) {
@@ -351,6 +367,13 @@ async function render() {
       if (scoreDifference !== 0) return scoreDifference;
       return (tab !== 'votes' && byVotes(a, b)) || a.id - b.id;
     });
+  let list = items.filter(m => m.release >= cut && passesStreamGate(m) && (
+  tab === 'imdb'
+    ? hasNum(m.imdb)
+    : tab === 'votes' && months <= 12
+      ? hasNum(m.votes)
+      : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
+)).sort((a, b) => {
   list.forEach((m, i) => { m.rank = isRankedForTab(m, tab) ? i + 1 : 0; });
   if (favOnly) list = list.filter(m => favs.has(m.id));
   if (streamOnly) list = list.filter(isStreaming);
