@@ -326,6 +326,14 @@ async function render() {
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
   let list = items.filter(m => m.release >= cut && (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m)))
     .sort((a, b) => {
+      // In 12-months-or-less views, give shows with 50+ IMDb votes priority
+      // over premieres with no usable ranking data, without changing scores,
+      // eligibility, labels, or the existing ranking calculations.
+      if (months <= 12) {
+        const aHas50Votes = hasNum(a.votes) && Number(a.votes) >= 50;
+        const bHas50Votes = hasNum(b.votes) && Number(b.votes) >= 50;
+        if (aHas50Votes !== bHas50Votes) return bHas50Votes - aHas50Votes;
+      }
       // Unranked premieres go under the ranked shows, newest first.
       if (!isRanked(a) || !isRanked(b)) return (isRanked(b) - isRanked(a)) || b.release.localeCompare(a.release) || a.id - b.id;
       const scoreDifference = tabDef.f(b) - tabDef.f(a);
