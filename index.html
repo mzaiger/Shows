@@ -98,7 +98,7 @@
     <div class="updated-row"><span id="lastUpdated">Last updated: —</span><button class="refresh-btn" id="refreshBtn" type="button">Refresh</button></div>
   </div>
   <h1>TV Show Board</h1>
-  <p class="sub">TV shows from TMDb with scores from OMDb. The All tab averages the Rotten Tomatoes critic score (when OMDb has one), the IMDb rating and the IMDb vote count with equal weight, and only ranks shows with 1,000 or more IMDb votes, or with both a Rotten Tomatoes score and an IMDb rating. Pick a tab to rank by one score, filter by premiere date (1 to 12 months, or 2, 5, 10, 20 years), and star a show to keep it handy. Under “Score Links and Trailer”, use the icons to open Rotten Tomatoes, IMDb or the YouTube trailer.</p>
+  <p class="sub">TV shows from TMDb with scores from OMDb. The All tab averages the Rotten Tomatoes critic score (when OMDb has one), the IMDb rating and the IMDb vote count with equal weight; under 1,000 votes the vote part counts as 0. For 12 months or less, shows are ranked from 50 votes up, and shows not ranked yet are listed below if they are on a major streaming service. Longer time frames only list shows with 1,000 or more votes. Pick a tab to rank by one score, filter by premiere date (1 to 12 months, or 2, 5, 10, 20 years), and star a show to keep it handy. Under “Score Links and Trailer”, use the icons to open Rotten Tomatoes, IMDb or the YouTube trailer.</p>
 </header>
 <main>
   <div class="controls">
@@ -121,24 +121,32 @@
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
   <div id="sentinel" class="sentinel"></div>
-  <p class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings data from <a href="https://www.omdbapi.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=omdbapi.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">OMDb</a>; Streaming availability is TMDb data provided by <a href="https://www.justwatch.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=justwatch.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">JustWatch</a> (US). Rotten Tomatoes and IMDb are not affiliated with this site. Votes are IMDb&rsquo;s vote count, scaled from 1,000 (0) to 1,000,000 (100) in the All score.</p>
+  <p class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings data from <a href="https://www.omdbapi.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=omdbapi.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">OMDb</a>; Streaming availability is TMDb data provided by <a href="https://www.justwatch.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=justwatch.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">JustWatch</a> (US). Rotten Tomatoes and IMDb are not affiliated with this site. Votes are IMDb&rsquo;s vote count, scaled from 1,000 (0) to 1,000,000 (100) in the All score; under 1,000 counts as 0.</p>
 </main>
 <script>
-const MIN_VOTES_COUNTED = 1000;
+const MIN_VOTES_COUNTED = 1000;   // votes add to the All score from here up; also the floor for time frames over 12 months
+const MIN_VOTES_RECENT = 50;      // ranking floor for time frames of 12 months or less
 const hasNum = v => v != null && Number.isFinite(Number(v));
 const hasVotes = m => hasNum(m.votes) && Number(m.votes) >= MIN_VOTES_COUNTED;
-const isRanked = m => hasVotes(m) || (hasNum(m.rt) && hasNum(m.imdb));
-const isRankedForTab = (m, tab) => months <= 12 && (tab === 'imdb' || tab === 'votes')
-  ? hasNum(m.votes) && Number(m.votes) >= 50 && (tab !== 'imdb' || hasNum(m.imdb))
-  : isRanked(m);
 const RT_MIN_SHOWS = 10;
 let hasRt = false;
+// 1 to 12 months. months === 0 is the All time frame, so it does not count as short.
+const isShortWindow = () => months >= 1 && months <= 12;
+// All score under 1,000 votes: the same even average, with the vote part counted as 0 so these sit lower.
+const lowVoteScore = m => {
+  const scores = [m.rt, m.imdb == null ? null : m.imdb * 10].filter(hasNum).map(Number);
+  return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / (scores.length + 1) * 10) / 10 : null;
+};
 const TABS = [
-  { k: 'all',   l: 'All',             hint: 'Average of the scores a show has, weighted evenly (needs 1,000 or more IMDb votes, or both Rotten Tomatoes and IMDb)', f: m => m.score },
+  { k: 'all',   l: 'All',             hint: 'Average of the scores a show has, weighted evenly (ranked from 50 votes for 12 months or less, from 1,000 for longer)', f: m => hasVotes(m) ? m.score : lowVoteScore(m) },
   { k: 'rt',    l: 'Rotten Tomatoes', hint: 'Rotten Tomatoes critic score',                    f: m => m.rt },
   { k: 'imdb',  l: 'IMDb',            hint: 'IMDb rating',                                     f: m => m.imdb == null ? null : m.imdb * 10 },
-  { k: 'votes', l: 'Votes',           hint: 'IMDb vote count (50 or more to be ranked in date filters of 12 months or less)', f: m => (months <= 12 ? hasNum(m.votes) && Number(m.votes) >= 50 : hasVotes(m)) ? m.votes : null },
+  { k: 'votes', l: 'Votes',           hint: 'IMDb vote count (ranked from 50 votes for 12 months or less, from 1,000 for longer)', f: m => m.votes },
 ];
+// One ranking rule for every tab: enough votes for the time frame, and a value for that tab.
+const isRankedForTab = (m, tab) => hasNum(m.votes)
+  && Number(m.votes) >= (isShortWindow() ? MIN_VOTES_RECENT : MIN_VOTES_COUNTED)
+  && TABS.find(t => t.k === tab).f(m) != null;
 const activeTabs = () => TABS.filter(t => t.k !== 'rt' || hasRt);
 const MONTHS = [1, 2, 3, 6, 12];
 const YEARS = [24, 60, 120, 240, 0];
@@ -159,7 +167,6 @@ let streamOnly = pref('shows_streamonly', '0') === '1';
 const rentBuyNow = m => !!m.rentbuy;
 const isStreaming = m => m.st === 1 || (Array.isArray(m.stream) && m.stream.length > 0);
 const cutoffIso = m => new Date(Date.now() - m * 30.44 * 864e5).toISOString().slice(0, 10);
-const isPremiere = m => m.tt === 1 && isStreaming(m) && m.release >= cutoffIso(12);
 let favs = new Set((() => { try { return JSON.parse(pref('shows_favs', '[]')); } catch { return []; } })());
 let index = null, items = [], shown = BATCH, lastKey = '', more = false, lastLen = 0, renderGen = 0;
 const detail = {};
@@ -342,12 +349,10 @@ async function render() {
   // Equal scores break by IMDb votes (more votes, more reliable), then by id.
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
 
-  // Identify shards for shows with < 1000 votes to check major platforms
+  // 12 months or less: load the month files for shows with < 1000 votes, to check major platforms
   const MAJOR_KEYS = new Set(['netflix', 'hulu', 'disney', 'max', 'prime', 'apple', 'paramount', 'peacock']);
-  const lowVoteShowShards = [...new Set(
-    items.filter(m => {
-      return !hasVotes(m) && m.release >= cut && !detail[m.id];
-    }).map(m => m.release.slice(0, 7))
+  const lowVoteShowShards = !isShortWindow() ? [] : [...new Set(
+    items.filter(m => !hasVotes(m) && m.tt === 1 && m.release >= cut && !detail[m.id]).map(m => m.release.slice(0, 7))
   )].filter(ym => !shards[ym]);
 
   if (lowVoteShowShards.length) {
@@ -360,17 +365,14 @@ async function render() {
   }
 
   let list = items.filter(m => {
-    const baseFilter = m.release >= cut && (
-      tab === 'imdb'
-        ? hasNum(m.imdb) // Keep IMDb-rated shows visible; low-vote titles remain unranked.
-        : tab === 'votes' && months <= 12
-          ? hasNum(m.votes) // Keep low-vote titles visible below the 50-vote ranking threshold.
-          : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
-    );
-    if (!baseFilter) return false;
+    if (m.release < cut) return false;
+    // Over 12 months: only shows with 1,000 or more votes, on every tab.
+    if (!isShortWindow()) return hasVotes(m) && tabDef.f(m) != null;
 
-    // Filter out shows with < 1000 votes that are NOT on major platforms
+    // 12 months or less: every tab lists the same shows, ranked or not.
+    // Under 1,000 votes a show needs an IMDb page and a major streaming service.
     if (!hasVotes(m)) {
+      if (m.tt !== 1) return false;
       const det = detail[m.id];
       if (!det || !Array.isArray(det.stream)) return false;
       const onMajor = det.stream.some(name => {
@@ -382,13 +384,6 @@ async function render() {
     }
     return true;
   }).sort((a, b) => {
-      // Give shows with 50+ votes ranking priority in date-filter views of 12 months or less.
-      const priorityVoteThreshold = months <= 12 ? 50 : MIN_VOTES_COUNTED;
-      if (tab !== 'imdb') {
-        const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
-        const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
-        if (aHasPriorityVotes !== bHasPriorityVotes) return bHasPriorityVotes - aHasPriorityVotes;
-      }
       // Unranked shows remain visible below ranked shows, newest first.
       const aRanked = isRankedForTab(a, tab);
       const bRanked = isRankedForTab(b, tab);
