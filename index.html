@@ -1,454 +1,464 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Releases Tracker</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1f2630;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-soft: rgba(88, 166, 255, 0.14);
-      --ok: #3fb950;
-      --warn: #d29922;
-    }
-
-    [data-theme="light"] {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-2: #f0f3f6;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #57606a;
-      --accent: #0969da;
-      --accent-soft: rgba(9, 105, 218, 0.12);
-      --ok: #1a7f37;
-      --warn: #9a6700;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 14px 16px;
-    }
-
-    .top-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input[type="search"], button, select {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.9rem;
-    }
-
-    button { cursor: pointer; }
-    button:hover { border-color: var(--accent); }
-
-    .toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      cursor: pointer;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-    }
-
-    .tab {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-
-    .tab[aria-selected="true"] {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin: 14px 0;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 650;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-    }
-
-    .badge {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .badge.core {
-      border-color: color-mix(in srgb, var(--ok) 55%, transparent);
-      color: var(--ok);
-    }
-
-    .badge.hidden-flag {
-      border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-      color: var(--warn);
-    }
-
-    .empty {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=0.8" >
+<title>TV Show Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/ts-embed.js"></script>
+<style>
+  :root { --bg:#FFFFFF; --panel:#F2F7FD; --line:#D9E5F2; --text:#10233F; --text-dim:#64798E; --blue:#1B63E0; --warm:#F2A93B; --radius:10px; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { min-height:100vh; background-image: radial-gradient(circle at 12% 0%, rgba(27,99,224,0.07), transparent 45%), radial-gradient(circle at 88% 6%, rgba(27,99,224,0.05), transparent 40%); }
+  header { padding:22px 24px 4px; max-width:1700px; margin:0 auto; }
+  .eyebrow-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .eyebrow { font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); margin:0; }
+  .updated-row { display:flex; align-items:center; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim); }
+  button { font-family:inherit; cursor:pointer; }
+  .refresh-btn, .sort-btn { background:var(--panel); border:1px solid var(--line); color:var(--text-dim); border-radius:6px; padding:6px 11px; font-family:'IBM Plex Mono',monospace; font-size:12px; }
+  .refresh-btn { color:var(--blue); }
+  .refresh-btn:hover { border-color:var(--blue); }
+  .refresh-btn:disabled { opacity:.5; cursor:default; }
+  .sort-btn.active { border-color:var(--blue); color:var(--blue); }
+  .foot-ico { width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
+  h1 { font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.02em; font-size:clamp(26px,4vw,38px); line-height:1; margin:0 0 6px; }
+  .sub { color:var(--text-dim); font-size:13px; margin:0; max-width:900px; line-height:1.5; }
+  main { max-width:1700px; margin:0 auto; padding:0 24px 60px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin:4px 0 14px; position:sticky; top:0; padding:10px 0; background:linear-gradient(var(--bg) 78%, transparent); z-index:10; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .tab-btn { font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:.04em; text-transform:uppercase; font-size:12.5px; color:var(--text-dim); background:transparent; border:none; border-radius:999px; padding:7px 14px; }
+  .tab-btn:hover { color:var(--text); }
+  .tab-btn.active { background:var(--blue); color:#fff; }
+  .timeframes { display:flex; flex-direction:column; align-items:stretch; gap:6px; max-width:100%; }
+  .timeframes .tabs { display:grid; grid-template-columns:repeat(5,auto); }
+  .timeframes .tab-btn { text-align:center; white-space:nowrap; }
+  @media (max-width:520px) { .timeframes { width:100%; } .timeframes .tabs { grid-template-columns:repeat(5,minmax(0,1fr)); } .timeframes .tab-btn { padding:7px 2px; font-size:11.5px; } }
+  .tabs.sources .tab-btn { font-size:14px; padding:8px 18px; }
+  .sortbox { display:flex; flex-direction:column; align-items:flex-start; gap:6px; max-width:100%; }
+  .sort span { min-width:38px; }
+  .sort { display:flex; flex-wrap:wrap; max-width:100%; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim); }
+  .count { font-family:'IBM Plex Mono',monospace; color:var(--text-dim); font-size:12px; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .card { position:relative; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:0 1px 2px rgba(16,35,63,.04); }
+  .thumb-wrap { position:relative; aspect-ratio:2/3; background:var(--panel); overflow:hidden; }
+  .thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb-fallback { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); }
+  .stream-pill { position:absolute; left:8px; bottom:8px; z-index:2; border-radius:999px; padding:3px 10px; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; background:#1E9E5A; color:#fff; }
+  .stream-pill.rent { background:rgba(255,255,255,.93); color:var(--text-dim); border:1px solid var(--line); }
+  .rank-pill { position:absolute; top:8px; right:8px; z-index:2; background:rgba(255,255,255,.93); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:500; }
+  .dates { font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--text-dim); margin:8px 0 0; line-height:1.55; }
+  .dates b { font-weight:600; color:var(--text); }
+  .watch-label { font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; color:#1E7A4D; margin:10px 0 0; }
+  .links.watch, .links.scores { margin-top:6px; }
+  .fav-toggle { position:absolute; top:8px; left:8px; z-index:3; width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.93); border:1px solid var(--line); border-radius:999px; cursor:pointer; }
+  .fav-toggle input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+  .fav-star { font-size:20px; line-height:1; color:var(--text-dim); pointer-events:none; transition:color .15s ease, transform .15s ease; }
+  .fav-toggle input:checked ~ .fav-star { color:var(--warm); transform:scale(1.1); }
+  .fav-toggle input:focus-visible ~ .fav-star { outline:2px solid var(--blue); border-radius:4px; }
+  .body { padding:12px 14px 13px; display:flex; flex-direction:column; flex:1; }
+  .title { font-size:15.5px; line-height:1.3; font-weight:600; margin:0 0 6px; }
+  .desc { font-size:12px; line-height:1.4; color:#3B5169; margin:0 0 10px; overflow-wrap:anywhere; }
+  .desc.none { font-style:italic; opacity:.8; }
+  .desc.clamp { display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:4px; }
+  .more { align-self:flex-start; position:relative; z-index:2; background:none; border:none; padding:0; margin:0 0 8px; color:var(--blue); font-family:'IBM Plex Mono',monospace; font-size:11.5px; }
+  .more:hover { text-decoration:underline; }
+  .more[hidden] { display:none; }
+  .chips { display:grid; grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); gap:6px; width:100%; margin:auto 0 0; }
+  .chip { background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:8px 2px; min-width:0; width:100%; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; }
+  .chip small { display:block; font-size:11px; font-weight:500; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase; margin-bottom:2px; }
+  .meta { display:flex; justify-content:space-between; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim); }
+  .links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%; margin-top:10px; }
+  .links a { display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; height:46px; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--blue); text-decoration:none; font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; transition:border-color .15s ease, background .15s ease; }
+  .links a:hover { border-color:var(--blue); background:#fff; }
+  .links a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .links img { width:28px; height:28px; display:block; flex:none; }
+  .links img.logo { width:auto; height:auto; max-width:calc(100% - 24px); max-height:32px; object-fit:contain; border-radius:4px; }
+  .links .arrow { font-size:17px; line-height:1; }
+  .empty { text-align:center; padding:70px 20px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:13px; grid-column:1/-1; }
+  .sentinel { text-align:center; color:var(--text-dim); font-size:12px; padding:18px 0 30px; }
+  .foot { margin-top:28px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; line-height:1.6; color:var(--text-dim); }
+  @media (max-width:700px) { header, main { padding-left:14px; padding-right:14px; } .grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; } }
+  @media (max-width:700px) {
+    .sortbox { flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:6px; width:100%; }
+    .sort { flex-wrap:nowrap; gap:4px; font-size:11.5px; }
+    .sort span { min-width:0; }
+    .sort-btn { padding:6px 7px; font-size:11.5px; white-space:nowrap; }
+  }
+  @media (prefers-reduced-motion:reduce) { .fav-star, .links a { transition:none; } }
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="top-row">
-        <h1>Releases Tracker</h1>
-        <div class="controls">
-          <input id="searchInput" type="search" placeholder="Filter by title..." />
-          <select id="sortSelect" aria-label="Sort items">
-            <option value="release-desc">Release: Newest</option>
-            <option value="votes-desc">Votes: High to Low</option>
-            <option value="title-asc">Title: A–Z</option>
-          </select>
-          <label class="toggle">
-            <input id="showFilteredToggle" type="checkbox" />
-            Show filtered low-vote shows
-          </label>
-          <button id="themeBtn" type="button">Light Mode</button>
-        </div>
+<header>
+  <div class="eyebrow-row">
+    <p class="eyebrow">TV Show Board · Rotten Tomatoes · IMDb · Votes</p>
+    <div class="updated-row"><span id="lastUpdated">Last updated: —</span><button class="refresh-btn" id="refreshBtn" type="button">Refresh</button></div>
+  </div>
+  <h1>TV Show Board</h1>
+  <p class="sub">TV shows from TMDb with scores from OMDb. The All tab averages the Rotten Tomatoes critic score (when OMDb has one), the IMDb rating and the IMDb vote count with equal weight, and only ranks shows with 1,000 or more IMDb votes, or with both a Rotten Tomatoes score and an IMDb rating. Pick a tab to rank by one score, filter by premiere date (1 to 12 months, or 2, 5, 10, 20 years), and star a show to keep it handy. Under “Score Links and Trailer”, use the icons to open Rotten Tomatoes, IMDb or the YouTube trailer.</p>
+</header>
+<main>
+  <div class="controls">
+    <div class="tabs sources" id="sources"></div>
+    <div class="timeframes" id="timeframes">
+      <div class="tabs" id="tabs"></div>
+      <div class="tabs" id="tabsYears"></div>
+    </div>
+    <div class="sortbox">
+      <div class="sort">
+        <button class="sort-btn" data-sort="rank">Ranking</button>
+        <button class="sort-btn" data-sort="date">Newest</button>
       </div>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-tab="oct" aria-selected="true">Oct</button>
-        <button class="tab" role="tab" data-tab="nov" aria-selected="false">Nov</button>
-        <button class="tab" role="tab" data-tab="dec" aria-selected="false">Dec</button>
+      <div class="sort">
+        <button class="sort-btn" id="favBtn" type="button">★ Favorites</button>
+        <button class="sort-btn" id="streamBtn" type="button" title="Only shows streaming in the US (subscription or free with ads)">▶ Streaming</button>
       </div>
     </div>
-  </header>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div id="sentinel" class="sentinel"></div>
+  <p class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings data from <a href="https://www.omdbapi.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=omdbapi.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">OMDb</a>; Streaming availability is TMDb data provided by <a href="https://www.justwatch.com/"><img class="foot-ico" src="https://www.google.com/s2/favicons?domain=justwatch.com&sz=64" alt="" width="14" height="14" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">JustWatch</a> (US). Rotten Tomatoes and IMDb are not affiliated with this site. Votes are IMDb&rsquo;s vote count, scaled from 1,000 (0) to 1,000,000 (100) in the All score.</p>
+</main>
+<script>
+const MIN_VOTES_COUNTED = 1000;
+const hasNum = v => v != null && Number.isFinite(Number(v));
+const hasVotes = m => hasNum(m.votes) && Number(m.votes) >= MIN_VOTES_COUNTED;
+const isRanked = m => hasVotes(m) || (hasNum(m.rt) && hasNum(m.imdb));
+const isRankedForTab = (m, tab) => months <= 12 && (tab === 'imdb' || tab === 'votes')
+  ? hasNum(m.votes) && Number(m.votes) >= 50 && (tab !== 'imdb' || hasNum(m.imdb))
+  : isRanked(m);
+const RT_MIN_SHOWS = 10;
+let hasRt = false;
+const TABS = [
+  { k: 'all',   l: 'All',             hint: 'Average of the scores a show has, weighted evenly (needs 1,000 or more IMDb votes, or both Rotten Tomatoes and IMDb)', f: m => m.score },
+  { k: 'rt',    l: 'Rotten Tomatoes', hint: 'Rotten Tomatoes critic score',                    f: m => m.rt },
+  { k: 'imdb',  l: 'IMDb',            hint: 'IMDb rating',                                     f: m => m.imdb == null ? null : m.imdb * 10 },
+  { k: 'votes', l: 'Votes',           hint: 'IMDb vote count (50 or more to be ranked in date filters of 12 months or less)', f: m => (months <= 12 ? hasNum(m.votes) && Number(m.votes) >= 50 : hasVotes(m)) ? m.votes : null },
+];
+const activeTabs = () => TABS.filter(t => t.k !== 'rt' || hasRt);
+const MONTHS = [1, 2, 3, 6, 12];
+const YEARS = [24, 60, 120, 240, 0];
+const FRAMES = [...MONTHS, ...YEARS];
+const BATCH = 30;
+const $ = id => document.getElementById(id);
+const ESC = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+const pref = (k, f) => { try { return localStorage.getItem(k) ?? f; } catch { return f; } };
+const setPref = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
 
-  <main class="wrap">
-    <div class="meta-bar">
-      <span id="countSummary"></span>
-      <span id="filterRuleNote">Gate: &lt;12 mo + &lt;1,000/no votes requires core stream</span>
+let tab = pref('shows_tab', 'all'); if (!TABS.some(t => t.k === tab)) tab = 'all';
+let months = parseInt(pref('shows_months', '3'), 10); if (!FRAMES.includes(months)) months = 3;
+let sort = pref('shows_sort', 'rank') === 'date' ? 'date' : 'rank';
+let favOnly = pref('shows_favonly', '0') === '1';
+let streamOnly = pref('shows_streamonly', '0') === '1';
+const rentBuyNow = m => !!m.rentbuy;
+const isStreaming = m => m.st === 1 || (Array.isArray(m.stream) && m.stream.length > 0);
+const cutoffIso = m => new Date(Date.now() - m * 30.44 * 864e5).toISOString().slice(0, 10);
+const isPremiere = m => m.tt === 1 && isStreaming(m) && m.release >= cutoffIso(12);
+let favs = new Set((() => { try { return JSON.parse(pref('shows_favs', '[]')); } catch { return []; } })());
+let index = null, items = [], shown = BATCH, lastKey = '', more = false, lastLen = 0, renderGen = 0;
+const detail = {};
+const shards = {};
+const expanded = new Set();
+
+const cutoffDate = () => months ? new Date(Date.now() - months * 30.44 * 864e5) : null;
+const compact = v => {
+  if (v == null) return '—';
+  if (v < 1000) return String(Math.round(v));
+  const k = Math.round(v / 1e3);
+  return k >= 1000 ? `${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M` : `${k}K`;
+};
+const span = m => m >= 24 && m % 12 === 0 ? `${m / 12} year${m === 12 ? '' : 's'}` : `${m} month${m === 1 ? '' : 's'}`;
+const label = m => m === 0 ? 'All' : span(m).replace(/\b\w/g, c => c.toUpperCase());
+function ago(iso) {
+  const t = new Date(iso).getTime(); if (!Number.isFinite(t)) return '—';
+  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+  return min < 60 ? `${min}m ago` : min < 1440 ? `${Math.floor(min / 60)}h ago` : `${Math.floor(min / 1440)}d ago`;
+}
+
+async function getJson(url) {
+  try { const r = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function loadData(force) {
+  if (force) { Object.keys(shards).forEach(k => delete shards[k]); Object.keys(detail).forEach(k => delete detail[k]); }
+  const d = await getJson('data/scores.json');
+  if (d && Array.isArray(d.rows)) {
+    index = d;
+    const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
+    items = d.rows.map(r => ({ id: r[c.id], release: r[c.release], rt: r[c.rt], imdb: r[c.imdb], votes: r[c.votes], score: r[c.score], st: r[c.st], tt: r[c.tt] }));
+  } else {
+    const idx = await getJson('data/index.json');
+    index = idx; items = [];
+    if (idx) {
+      const ms = idx.months.map(x => x.m).filter(ym => !shards[ym]);
+      for (let i = 0; i < ms.length; i += 6) await Promise.all(ms.slice(i, i + 6).map(loadShard));
+      items = Object.values(detail).filter(m => m.release).map(m => ({ id: m.id, release: m.release, rt: m.rt, imdb: m.imdb, votes: m.votes, score: m.score, st: isStreaming(m) ? 1 : 0, tt: m.imdb_id ? 1 : 0 }));
+    }
+  }
+  hasRt = items.filter(m => m.rt != null).length >= RT_MIN_SHOWS;
+  renderTabs();
+  $('lastUpdated').textContent = index ? `Last updated: ${ago(index.updated)}` : 'Last updated: not yet';
+}
+async function loadShard(ym) {
+  const d = await getJson(`data/${ym}.json`);
+  shards[ym] = true;
+  (d ? d.items : []).forEach(m => { detail[m.id] = m; });
+}
+
+const SERVICES = [
+  { k:'netflix',   re:/netflix/,                         name:'Netflix',        domain:'netflix.com',        url:q => `https://www.netflix.com/search?q=${q}` },
+  { k:'hulu',      re:/^hulu/,                           name:'Hulu',           domain:'hulu.com',           url:() => 'https://www.hulu.com/search' },
+  { k:'disney',    re:/disney/,                          name:'Disney+',        domain:'disneyplus.com',     url:() => 'https://www.disneyplus.com/en-gb/browse/search' },
+  { k:'max',       re:/^max$|hbo/,                       name:'HBO Max',        domain:'hbomax.com', img:'img/hbo-max.png', url:q => `https://play.hbomax.com/search?q=${q}` },
+  { k:'prime',     re:/prime video|^amazon video|^amazon prime/, name:'Prime Video', domain:'primevideo.com', url:q => `https://www.amazon.com/s?k=${q}&i=instant-video` },
+  { k:'apple',     re:/^apple tv/,                       name:'Apple TV',       domain:'tv.apple.com',       url:q => `https://tv.apple.com/search?term=${q}` },
+  { k:'paramount', re:/paramount|showtime/,              name:'Paramount+',     domain:'paramountplus.com',  url:q => `https://www.paramountplus.com/search/?q=${q}` },
+  { k:'peacock',   re:/peacock/,                         name:'Peacock',        domain:'peacocktv.com',      url:() => 'https://www.peacocktv.com/watch/search' },
+  { k:'tubi',      re:/tubi/,                            name:'Tubi',           domain:'tubitv.com',         url:q => `https://tubitv.com/search/${q}` },
+  { k:'pluto',     re:/pluto/,                           name:'Pluto TV',       domain:'pluto.tv',           url:q => `https://pluto.tv/us/search/details?query=${q}` },
+  { k:'roku',      re:/roku/,                            name:'The Roku Channel', domain:'therokuchannel.roku.com', url:q => `https://therokuchannel.roku.com/search/${q}` },
+  { k:'youtube',   re:/youtube/,                         name:'YouTube',        domain:'youtube.com',        url:q => `https://www.youtube.com/results?search_query=${q}` },
+  { k:'crunchy',   re:/crunchyroll/,                     name:'Crunchyroll',    domain:'crunchyroll.com',    url:q => `https://www.crunchyroll.com/search?q=${q}` },
+  { k:'criterion', re:/criterion/,                       name:'Criterion Channel', domain:'criterionchannel.com', url:q => `https://www.criterionchannel.com/search?q=${q}` },
+  { k:'amc',       re:/^amc/,                            name:'AMC+',           domain:'amcplus.com', img:'img/amc-plus.png', url:q => `https://www.amcplus.com/search?q=${q}` },
+];
+
+const CORE_SERVICE_KEYS = new Set(['netflix', 'hulu', 'disney', 'max', 'prime', 'apple', 'paramount', 'peacock']);
+
+function providerKey(name) {
+  return String(name).toLowerCase()
+    .replace(/\s+(amazon|apple tv|roku premium|youtube primetime)\s+channel$/, '')
+    .replace(/\s+apple tv$/, '')
+    .replace(/\s+(standard |basic |premium )?with ads$/, '')
+    .replace(/\s+(premium plus|premium|basic|standard|essential|select)$/, '')
+    .trim();
+}
+
+function isCoreStreamName(name) {
+  const raw = String(name || '').toLowerCase();
+  if (/\bchannel\b/.test(raw) && !/^(paramount|apple\s*tv|hbo\s*max|max)\b/.test(raw)) return false;
+  if (/\b(justnow|justwatch|crunchyroll|tubi|pluto|roku|amc|criterion)\b/.test(raw)) return false;
+  const sv = SERVICES.find(x => x.re.test(providerKey(name)));
+  return !!(sv && CORE_SERVICE_KEYS.has(sv.k));
+}
+
+function isLowVoteRecent(m) {
+  const recent = !!(m.release && m.release >= cutoffIso(12));
+  const lowOrNoVotes = !hasNum(m.votes) || Number(m.votes) < MIN_VOTES_COUNTED;
+  return recent && lowOrNoVotes;
+}
+
+function passesLowVoteCoreGate(m) {
+  if (!isLowVoteRecent(m)) return true;
+  const det = detail[m.id];
+  if (det && Array.isArray(det.stream)) {
+    return det.stream.some(isCoreStreamName);
+  }
+  return m.st === 1;
+}
+
+function watchLinks(m) {
+  const t = encodeURIComponent(m.title), seen = new Set(), out = [];
+  const restrictCore = isLowVoteRecent(m);
+  let other = false;
+  (m.stream || []).forEach(n => {
+    if (restrictCore && !isCoreStreamName(n)) return;
+    const key = providerKey(n), sv = SERVICES.find(x => x.re.test(key));
+    if (!sv) { other = true; return; }
+    if (seen.has(sv.k)) return;
+    seen.add(sv.k);
+    out.push({ href: sv.url(t), domain: sv.domain, img: sv.img, name: sv.name });
+  });
+  if (!restrictCore && (other || !out.length)) {
+    out.push({ href: `https://www.justwatch.com/us/search?q=${t}`, domain: 'justwatch.com', name: 'JustWatch' });
+  }
+  return out;
+}
+
+const fmtDate = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+
+const STATUS = { 'Returning Series': 'Returning', 'In Production': 'In production', 'Ended': 'Ended', 'Canceled': 'Canceled', 'Planned': 'Planned', 'Pilot': 'Pilot' };
+function datesHtml(m) {
+  const today = new Date().toISOString().slice(0, 10);
+  const lines = [`<b>Premiered:</b> ${esc(fmtDate(m.release) || '—')}`];
+  const status = STATUS[m.status] || m.status;
+  if (status) lines.push(`<b>Status:</b> ${esc(status)}`);
+  const counts = [m.seasons ? `<b>Seasons:</b> ${esc(m.seasons)}` : '', m.episodes ? `<b>Episodes:</b> ${esc(Number(m.episodes).toLocaleString('en-US'))}` : ''].filter(Boolean);
+  if (counts.length) lines.push(counts.join(' · '));
+  if (m.next_air && m.next_air >= today) lines.push(`<b>Next episode:</b> ${esc(fmtDate(m.next_air))}`);
+  else if (m.last_air) lines.push(`<b>Last aired:</b> ${esc(fmtDate(m.last_air))}`);
+  return `<p class="dates">${lines.join('<br>')}</p>`;
+}
+
+function cardHtml(m, tabDef) {
+  const q = encodeURIComponent(m.title + (m.release ? ' ' + m.release.slice(0, 4) : ''));
+  const rtUrl = `https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`;
+  const imdbUrl = /^tt\d+$/.test(m.imdb_id || '') ? `https://www.imdb.com/title/${m.imdb_id}/` : `https://www.imdb.com/find/?q=${q}&s=tt`;
+  const ytUrl = safeUrl(m.trailer) || `https://www.youtube.com/results?search_query=${encodeURIComponent(m.title + ' ' + (m.release ? m.release.slice(0, 4) + ' ' : '') + 'trailer')}`;
+  const fav = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+  const icon = (href, src, name, logo) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(name)}" aria-label="${esc(name)}"><img${logo ? ' class="logo"' : ''} src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${name[0]}'))"><span class="arrow">↗</span></a>`;
+  const poster = safeUrl(m.poster);
+  const img = poster ? `<img src="${esc(poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Poster</div>'">` : '<div class="thumb-fallback">No Poster</div>';
+  const chip = (l, v, tip) => `<div class="chip" title="${esc(tip)}"><small>${l}</small>${v}</div>`;
+  const links = watchLinks(m);
+  return `<article class="card">
+    <div class="thumb-wrap">${img}
+      <label class="fav-toggle" title="Favorite"><input type="checkbox" class="fav-input" data-id="${m.id}" ${favs.has(m.id) ? 'checked' : ''}><span class="fav-star">★</span></label>
+      ${isStreaming(m) ? `<div class="stream-pill" title="${esc(links.map(w => w.name).join(', '))}">▶ Streaming</div>` : rentBuyNow(m) ? `<div class="stream-pill rent" title="Available to rent or buy">Rent / Buy</div>` : ''}
+      <div class="rank-pill" title="${esc(tabDef.hint)}">${m.rank ? '#' + m.rank : 'New'}</div>
     </div>
-    <div id="cardsGrid" class="grid"></div>
-  </main>
+    <div class="body">
+      <p class="title">${esc(m.title)}</p>
+      <p class="desc${m.overview ? '' : ' none'}${expanded.has(m.id) ? '' : ' clamp'}">${m.overview ? esc(m.overview) : 'No summary yet.'}</p>
+      ${m.overview ? `<button class="more" type="button" data-more="${m.id}"${expanded.has(m.id) ? '' : ' hidden'}>${expanded.has(m.id) ? 'See less' : 'See more'}</button>` : ''}
+      <div class="chips" style="--cols:${hasRt ? 3 : 2}">
+        ${hasRt ? chip('RT', m.rt == null ? '—' : Math.round(m.rt) + '%', 'Rotten Tomatoes critic score') : ''}
+        ${chip('IMDb', m.imdb == null ? '—' : m.imdb.toFixed(1), 'IMDb rating')}
+        ${chip('Votes', compact(m.votes), 'IMDb vote count')}
+      </div>
+      <p class="watch-label">Score Links and Trailer</p>
+      <div class="links scores">
+        ${icon(rtUrl, fav('rottentomatoes.com'), 'Rotten Tomatoes')}
+        ${icon(imdbUrl, fav('imdb.com'), 'IMDb')}
+        ${icon(ytUrl, fav('youtube.com'), 'YouTube')}
+      </div>
+      <p class="watch-label">Stream On</p>
+      <div class="links watch">${links.map(w => icon(w.href, w.img || fav(w.domain), w.name, !!w.img)).join('')}</div>
+      ${datesHtml(m)}
+    </div>
+  </article>`;
+}
 
-  <script>
-    const CORE_PROVIDERS = [
-      "paramount plus",
-      "paramount+",
-      "hulu",
-      "disney plus",
-      "peacock",
-      "hbo max",
-      "netflix",
-      "apple tv",
-      "amazon prime video",
-      "prime video",
-    ];
+function loadMore() {
+  if (more && shown < lastLen) { shown += BATCH; render(); }
+}
 
-    const EXCLUDED_LOW_VOTE_PROVIDERS = [
-      "justwatch",
-      "justnow",
-      "crunchyroll",
-      "tubi",
-      "rakuten viki",
-      "hidive",
-      "pluto",
-      "roku",
-      "fawesome",
-      "philo",
-      "tubi tv",
-      "kocowa",
-      "wetv",
-      "vix",
-      "iqiyi",
-      "tencent video",
-      "amc+",
-      "amc plus",
-      "mgm+",
-      "mgm plus",
-      "shudder",
-      "britbox",
-      "acorn",
-    ];
-
-    function isLessThan12Months(releaseStr, now = new Date()) {
-      if (!releaseStr) return false;
-      const releaseDate = new Date(`${releaseStr}T00:00:00Z`);
-      if (Number.isNaN(releaseDate.getTime())) return false;
-
-      const cutoff = new Date(now);
-      cutoff.setUTCMonth(cutoff.getUTCMonth() - 12);
-      return releaseDate >= cutoff;
-    }
-
-    function hasCoreStream(streamArr = []) {
-      if (!Array.isArray(streamArr) || streamArr.length === 0) return false;
-
-      return streamArr.some((raw) => {
-        const s = String(raw).toLowerCase().trim();
-
-        if (s.includes(" channel")) {
-          const isCoreChannel =
-            s.startsWith("paramount") ||
-            s.startsWith("apple tv") ||
-            s.startsWith("hbo max");
-          if (!isCoreChannel) return false;
-        }
-
-        if (EXCLUDED_LOW_VOTE_PROVIDERS.some((ex) => s.includes(ex))) {
-          if (s.includes("crunchyroll") || s.includes("tubi") || s.includes("viki")) {
-            return false;
-          }
-        }
-
-        return CORE_PROVIDERS.some((p) => s.includes(p));
-      });
-    }
-
-    function shouldDisplayShow(item, now = new Date()) {
-      const votes = item.votes;
-      const hasLowOrNoVotes = votes === null || votes === undefined || Number(votes) < 1000;
-      const recent = isLessThan12Months(item.release, now);
-
-      if (recent && hasLowOrNoVotes) {
-        return hasCoreStream(item.stream);
+async function render() {
+  const gen = ++renderGen;
+  if (!activeTabs().some(t => t.k === tab)) tab = 'all';
+  const tabDef = TABS.find(t => t.k === tab);
+  const cut = cutoffDate() ? cutoffDate().toISOString().slice(0, 10) : '';
+  const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
+  let list = items.filter(m => m.release >= cut && passesLowVoteCoreGate(m) && (
+    tab === 'imdb'
+      ? hasNum(m.imdb)
+      : tab === 'votes' && months <= 12
+        ? hasNum(m.votes)
+        : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
+  )).sort((a, b) => {
+      const priorityVoteThreshold = months <= 12 ? 50 : MIN_VOTES_COUNTED;
+      if (tab !== 'imdb') {
+        const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
+        const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
+        if (aHasPriorityVotes !== bHasPriorityVotes) return bHasPriorityVotes - aHasPriorityVotes;
       }
-      return true;
-    }
-
-    function filterTabItems(items, now = new Date()) {
-      return items.filter((item) => shouldDisplayShow(item, now));
-    }
-
-    // Replace with your real JSON datasets or fetch ./data/oct.json, nov.json, dec.json
-    const DATASETS = {
-      oct: [
-        { title: "Nocturne", release: "2026-10-12", votes: null, stream: ["Apple TV"] },
-        { title: "Firefly Wedding", release: "2026-10-05", votes: null, stream: ["Crunchyroll Amazon Channel"] },
-        { title: "Dragon Ball Super: Beerus", release: "2026-10-18", votes: 420, stream: ["Netflix", "Crunchyroll"] },
-        { title: "Shadow Punisher", release: "2026-10-02", votes: 12, stream: [] },
-      ],
-      nov: [
-        { title: "The Torment", release: "2026-11-08", votes: null, stream: ["HBO Max"] },
-        { title: "Bite Size Terror", release: "2026-11-14", votes: 0, stream: ["Tubi TV"] },
-        { title: "Legacy Classic", release: "2024-11-01", votes: 150, stream: ["Tubi"] },
-      ],
-      dec: [
-        { title: "Winter Signal", release: "2026-12-10", votes: 3400, stream: ["Peacock"] },
-        { title: "Small Town Remedy", release: "2026-12-19", votes: 45, stream: [] },
-      ],
-    };
-
-    const state = {
-      tab: "oct",
-      query: "",
-      sort: "release-desc",
-      showFiltered: false,
-    };
-
-    const gridEl = document.getElementById("cardsGrid");
-    const countSummaryEl = document.getElementById("countSummary");
-    const searchInput = document.getElementById("searchInput");
-    const sortSelect = document.getElementById("sortSelect");
-    const showFilteredToggle = document.getElementById("showFilteredToggle");
-    const themeBtn = document.getElementById("themeBtn");
-
-    function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      }[ch]));
-    }
-
-    function render() {
-      const now = new Date();
-      const rawItems = DATASETS[state.tab] || [];
-      const qualified = filterTabItems(rawItems, now);
-      const qualifiedSet = new Set(qualified);
-
-      let list = state.showFiltered ? [...rawItems] : [...qualified];
-
-      if (state.query.trim()) {
-        const q = state.query.trim().toLowerCase();
-        list = list.filter((item) => String(item.title || "").toLowerCase().includes(q));
-      }
-
-      list.sort((a, b) => {
-        if (state.sort === "votes-desc") return (b.votes ?? -1) - (a.votes ?? -1);
-        if (state.sort === "title-asc") return String(a.title).localeCompare(String(b.title));
-        return String(b.release || "").localeCompare(String(a.release || ""));
-      });
-
-      const hiddenCount = rawItems.length - qualified.length;
-      countSummaryEl.textContent =
-        `Showing ${list.length} of ${rawItems.length} in ${state.tab.toUpperCase()} ` +
-        `(${hiddenCount} gated by low/no-vote core-stream rule)`;
-
-      if (!list.length) {
-        gridEl.innerHTML = `<div class="empty">No matching titles for this filter.</div>`;
-        return;
-      }
-
-      gridEl.innerHTML = list.map((item) => {
-        const passes = qualifiedSet.has(item);
-        const coreMatch = hasCoreStream(item.stream);
-        const votesLabel = item.votes === null || item.votes === undefined ? "No votes" : `${Number(item.votes).toLocaleString()} votes`;
-        const streams = Array.isArray(item.stream) && item.stream.length ? item.stream : ["No stream"];
-
-        return `
-          <article class="card">
-            <h2 class="card-title">${escapeHtml(item.title)}</h2>
-            <div class="card-meta">
-              <span>${escapeHtml(item.release || "Unknown date")}</span>
-              <span>•</span>
-              <span>${escapeHtml(votesLabel)}</span>
-            </div>
-            <div class="badges">
-              ${streams.map((s) => `<span class="badge ${coreMatch ? "core" : ""}">${escapeHtml(s)}</span>`).join("")}
-              ${!passes ? `<span class="badge hidden-flag">Filtered out</span>` : ""}
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", "false"));
-        btn.setAttribute("aria-selected", "true");
-        state.tab = btn.dataset.tab;
-        render();
-      });
+      const aRanked = isRankedForTab(a, tab);
+      const bRanked = isRankedForTab(b, tab);
+      if (!aRanked || !bRanked) return (bRanked - aRanked) || b.release.localeCompare(a.release) || a.id - b.id;
+      const scoreDifference = tabDef.f(b) - tabDef.f(a);
+      if (scoreDifference !== 0) return scoreDifference;
+      return (tab !== 'votes' && byVotes(a, b)) || a.id - b.id;
     });
+  list.forEach((m, i) => { m.rank = isRankedForTab(m, tab) ? i + 1 : 0; });
+  if (favOnly) list = list.filter(m => favs.has(m.id));
+  if (streamOnly) list = list.filter(isStreaming);
+  if (sort === 'date') list.sort((a, b) => b.release.localeCompare(a.release) || (a.rank || 1e9) - (b.rank || 1e9));
 
-    searchInput.addEventListener("input", (e) => {
-      state.query = e.target.value;
-      render();
-    });
+  $('count').textContent = `${list.length} show${list.length === 1 ? '' : 's'}${months ? ` premiered in the last ${span(months)}` : ''} · ranked by ${tabDef.hint.toLowerCase()}${list.some(m => !m.rank) ? ' · unrated premieres are marked New' : ''}`;
+  const grid = $('grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">${!index ? (location.protocol === 'file:' ? 'Browsers block this page from reading its data files when it is opened straight from disk. Open it through GitHub Pages, or run “python -m http.server” in this folder and visit http://localhost:8000.' : 'No data yet. Run the “Update recent shows” workflow once (Actions tab).') : favOnly ? 'No favorites in this window. Star a show to pin it here.' : streamOnly ? 'No streaming shows in this window yet. Streaming info is added on each daily update.' : 'No shows match this tab and time frame. Try a longer period or All.'}</div>`;
+    more = false; lastLen = 0; $('sentinel').style.display = 'none'; return;
+  }
+  const key = [tab, months, sort, favOnly, streamOnly].join('|');
+  if (key !== lastKey) { lastKey = key; shown = BATCH; }
+  const slice = list.slice(0, shown);
+  lastLen = list.length;
+  more = list.length > slice.length;
+  const need = [...new Set(slice.filter(m => !detail[m.id]).map(m => m.release.slice(0, 7)))].filter(ym => !shards[ym]);
+  if (need.length) {
+    $('sentinel').textContent = 'Loading…'; $('sentinel').style.display = '';
+    for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(loadShard));
+    if (gen !== renderGen) return;
+  }
+  grid.innerHTML = slice.filter(m => detail[m.id]).map(m => cardHtml({ ...detail[m.id], rank: m.rank }, tabDef)).join('');
+  fitMore();
+  $('sentinel').textContent = more ? `Showing ${slice.length} of ${list.length} — loading more…` : '';
+  $('sentinel').style.display = more ? '' : 'none';
+}
 
-    sortSelect.addEventListener("change", (e) => {
-      state.sort = e.target.value;
-      render();
-    });
+function fitMore() {
+  document.querySelectorAll('.desc.clamp').forEach(d => {
+    const b = d.nextElementSibling;
+    if (b && b.classList.contains('more')) b.hidden = d.scrollHeight <= d.clientHeight + 1;
+  });
+}
 
-    showFilteredToggle.addEventListener("change", (e) => {
-      state.showFiltered = e.target.checked;
-      render();
-    });
+function renderTabs() {
+  if (!activeTabs().some(t => t.k === tab)) tab = 'all';
+  $('sources').innerHTML = activeTabs().map(t => `<button class="tab-btn${t.k === tab ? ' active' : ''}" data-tab="${t.k}" title="${esc(t.hint)}">${t.l}</button>`).join('');
+  const btn = m => `<button class="tab-btn${m === months ? ' active' : ''}" data-months="${m}">${label(m)}</button>`;
+  $('tabs').innerHTML = MONTHS.map(btn).join('');
+  $('tabsYears').innerHTML = YEARS.map(btn).join('');
+  document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.toggle('active', b.dataset.sort === sort));
+  $('favBtn').classList.toggle('active', favOnly);
+  $('streamBtn').classList.toggle('active', streamOnly);
+}
 
-    themeBtn.addEventListener("click", () => {
-      const root = document.documentElement;
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
-    });
+function setup() {
+  $('sources').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.dataset.tab; setPref('shows_tab', tab); window.scrollTo(0, 0); renderTabs(); render();
+  });
+  $('timeframes').addEventListener('click', e => {
+    const b = e.target.closest('[data-months]'); if (!b) return;
+    months = parseInt(b.dataset.months, 10); setPref('shows_months', months); renderTabs(); render();
+  });
+  document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.addEventListener('click', () => {
+    sort = b.dataset.sort; setPref('shows_sort', sort); renderTabs(); render();
+  }));
+  $('favBtn').addEventListener('click', () => { favOnly = !favOnly; setPref('shows_favonly', favOnly ? 1 : 0); renderTabs(); render(); });
+  $('streamBtn').addEventListener('click', () => { streamOnly = !streamOnly; setPref('shows_streamonly', streamOnly ? 1 : 0); renderTabs(); render(); });
+  $('grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-more]'); if (!b) return;
+    const id = parseInt(b.dataset.more, 10), d = b.previousElementSibling;
+    const open = !expanded.has(id);
+    open ? expanded.add(id) : expanded.delete(id);
+    d.classList.toggle('clamp', !open);
+    b.textContent = open ? 'See less' : 'See more';
+  });
+  window.addEventListener('resize', fitMore);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMore);
+  $('grid').addEventListener('change', e => {
+    const i = e.target.closest('.fav-input'); if (!i) return;
+    const id = parseInt(i.dataset.id, 10);
+    i.checked ? favs.add(id) : favs.delete(id);
+    setPref('shows_favs', JSON.stringify([...favs]));
+    if (favOnly) render();
+  });
+  $('refreshBtn').addEventListener('click', async () => {
+    const b = $('refreshBtn'); b.disabled = true; b.textContent = 'Refreshing…';
+    await loadData(true); render(); b.disabled = false; b.textContent = 'Refresh';
+  });
+  const sentinel = $('sentinel');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) loadMore(); }, { rootMargin: '600px 0px' });
+    io.observe(sentinel);
+    new MutationObserver(() => { io.unobserve(sentinel); io.observe(sentinel); }).observe($('grid'), { childList: true });
+  }
+}
 
-    render();
-  </script>
+(async function init() {
+  setup(); renderTabs();
+  await loadData(); render();
+  setInterval(async () => { await loadData(true); render(); }, 30 * 60 * 1000);
+  setInterval(() => { if (index) $('lastUpdated').textContent = `Last updated: ${ago(index.updated)}`; }, 30000);
+})();
+</script>
 </body>
 </html>
