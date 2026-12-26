@@ -34,8 +34,10 @@ Add both under **Settings > Secrets and variables > Actions**. `TMDB_Key` can be
 ## The page
 
 * **Tabs:** All, Rotten Tomatoes, IMDb, Votes. Each single-score tab ranks shows by that score. All averages the available Rotten Tomatoes, IMDb and Votes scores with equal weight. **Rotten Tomatoes only appears once at least 10 shows have a Rotten Tomatoes score**, because OMDb often has none for TV series; until then the RT tab and the RT chip on the cards are hidden and the cards show two chips.
-* **On the board:** a show is listed (on every tab) if it has **1,000 or more IMDb votes** (`MIN_VOTES_COUNTED` in `index.html` and `shows.py`), or both a Rotten Tomatoes score and an IMDb rating.
-* **Premieres:** a show from the last 12 months with an IMDb page and a US streaming service is listed on the All tab (marked New, under the ranked shows) even with no rating or votes, and is not dropped while it is in that window.
+* **Ranking, 12 months or less:** every tab ranks shows with **50 or more IMDb votes** (`MIN_VOTES_RECENT` in `index.html`). Shows with fewer votes, or without that tab's score, are listed under the ranked ones, marked New. Anything under 1,000 votes is listed only if it has an IMDb page and is on a major streaming service (Netflix, Hulu, Disney+, Max, Prime Video, Apple TV+, Paramount+, Peacock).
+* **Ranking, over 12 months and All:** only shows with **1,000 or more IMDb votes** are listed, on every tab (`MIN_VOTES_COUNTED`).
+* **Low-vote All score:** under 1,000 votes the page counts the vote part of the All average as 0. The `score` field in the data files is not changed.
+* **Kept in the data:** a show from the last 12 months with an IMDb page and a US streaming service is not dropped, even with no rating or votes.
 * **Time frame:** two rows based on premiere date (first air date). Top row: 1, 2, 3, 6, 12 months. Row under it: 2, 5, 10, 20 years and All.
 * **Sort:** Ranking or Newest. **★ Favorites** shows only starred shows (stored in your browser under `shows_favs`). **▶ Streaming** shows only shows on a US streaming service. Both work on every tab and together.
 * **Poster:** the TMDb poster URL (OMDb's poster if TMDb has none).
@@ -53,7 +55,7 @@ All scores are put on a 0 to 100 scale and averaged evenly. If a show is missing
 |---|---|---|
 | Rotten Tomatoes | OMDb `Ratings` (critic Tomatometer), when OMDb has it | Percent as is |
 | IMDb | OMDb `imdbRating` | Rating x 10 |
-| Votes | OMDb `imdbVotes` (only counted from 1,000 votes up) | Log scale: 1,000 = 0, 1,000,000 = 100 |
+| Votes | OMDb `imdbVotes` (adds points from 1,000 votes up) | Log scale: 1,000 = 0, 1,000,000 = 100 |
 
 Votes plays the part Box Office plays on the Movie Board: it keeps tiny shows with a handful of ratings off the board, and gives widely watched shows a boost. Equal scores break by IMDb votes, then TMDb id.
 
