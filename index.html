@@ -133,8 +133,8 @@ const hasVotes = m => hasNum(m.votes) && Number(m.votes) >= MIN_VOTES_COUNTED;
 const isRanked = m => hasVotes(m) || (hasNum(m.rt) && hasNum(m.imdb));
 // On the IMDb tab, 50 or more votes are required for a show to receive a rank.
 // Shows with an IMDb rating but fewer votes remain visible below ranked shows.
-const isRankedForTab = (m, tab) => tab === 'imdb' && months <= 12
-  ? hasNum(m.imdb) && hasNum(m.votes) && Number(m.votes) >= 50
+const isRankedForTab = (m, tab) => months <= 12 && (tab === 'imdb' || tab === 'votes')
+  ? hasNum(m.votes) && Number(m.votes) >= 50 && (tab !== 'imdb' || hasNum(m.imdb))
   : isRanked(m);
 // OMDb often has no Rotten Tomatoes score for TV series, so the RT tab and chip only appear once this many shows have one.
 const RT_MIN_SHOWS = 10;
@@ -143,7 +143,7 @@ const TABS = [
   { k: 'all',   l: 'All',             hint: 'Average of the scores a show has, weighted evenly (needs 1,000 or more IMDb votes, or both Rotten Tomatoes and IMDb)', f: m => m.score },
   { k: 'rt',    l: 'Rotten Tomatoes', hint: 'Rotten Tomatoes critic score',                    f: m => m.rt },
   { k: 'imdb',  l: 'IMDb',            hint: 'IMDb rating',                                     f: m => m.imdb == null ? null : m.imdb * 10 },
-  { k: 'votes', l: 'Votes',           hint: 'IMDb vote count (1,000 or more)',                 f: m => hasVotes(m) ? m.votes : null },
+  { k: 'votes', l: 'Votes',           hint: 'IMDb vote count (50 or more to be ranked in date filters of 12 months or less)', f: m => (months <= 12 ? hasNum(m.votes) && Number(m.votes) >= 50 : hasVotes(m)) ? m.votes : null },
 ];
 const activeTabs = () => TABS.filter(t => t.k !== 'rt' || hasRt);
 const MONTHS = [1, 2, 3, 6, 12];            // first row
@@ -331,15 +331,13 @@ async function render() {
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
   let list = items.filter(m => m.release >= cut && (
     tab === 'imdb'
-      ? hasNum(m.imdb) // Keep IMDb-rated shows visible; the 50-vote ranking threshold applies only to the 12-month filter.
-      : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
+      ? hasNum(m.imdb) // Keep IMDb-rated shows visible; low-vote titles remain unranked.
+      : tab === 'votes' && months <= 12
+        ? hasNum(m.votes) // Keep low-vote titles visible below the 50-vote ranking threshold.
+        : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
   )).sort((a, b) => {
-      // Give shows with qualifying IMDb vote counts priority over shows
-      // without vote data. The 50-vote priority applies to date-filter views
-      // of 12 months or less; IMDb has its own 50-vote ranking threshold.
-      const priorityVoteThreshold = months <= 12 && tab !== 'imdb' && tab !== 'votes'
-        ? 50
-        : MIN_VOTES_COUNTED;
+      // Give shows with 50+ votes ranking priority in date-filter views of 12 months or less.
+      const priorityVoteThreshold = months <= 12 ? 50 : MIN_VOTES_COUNTED;
       if (tab !== 'imdb') {
         const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
         const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
