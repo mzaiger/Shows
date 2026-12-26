@@ -131,6 +131,11 @@ const MIN_VOTES_COUNTED = 1000;
 const hasNum = v => v != null && Number.isFinite(Number(v));
 const hasVotes = m => hasNum(m.votes) && Number(m.votes) >= MIN_VOTES_COUNTED;
 const isRanked = m => hasVotes(m) || (hasNum(m.rt) && hasNum(m.imdb));
+// On the IMDb tab, 50 or more votes are required for a show to receive a rank.
+// Shows with an IMDb rating but fewer votes remain visible below ranked shows.
+const isRankedForTab = (m, tab) => tab === 'imdb' && months <= 12
+  ? hasNum(m.imdb) && hasNum(m.votes) && Number(m.votes) >= 50
+  : isRanked(m);
 // OMDb often has no Rotten Tomatoes score for TV series, so the RT tab and chip only appear once this many shows have one.
 const RT_MIN_SHOWS = 10;
 let hasRt = false;
@@ -324,25 +329,31 @@ async function render() {
   const cut = cutoffDate() ? cutoffDate().toISOString().slice(0, 10) : '';
   // Equal scores break by IMDb votes (more votes, more reliable), then by id.
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
-  let list = items.filter(m => m.release >= cut && (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m)))
-    .sort((a, b) => {
+  let list = items.filter(m => m.release >= cut && (
+    tab === 'imdb'
+      ? hasNum(m.imdb) // Keep IMDb-rated shows visible; the 50-vote ranking threshold applies only to the 12-month filter.
+      : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
+  )).sort((a, b) => {
       // Give shows with qualifying IMDb vote counts priority over shows
       // without vote data. The 50-vote priority applies to date-filter views
-      // of 12 months or less, except IMDb and Votes tabs, which retain the
-      // existing 1,000-vote threshold. Scores and eligibility are unchanged.
+      // of 12 months or less; IMDb has its own 50-vote ranking threshold.
       const priorityVoteThreshold = months <= 12 && tab !== 'imdb' && tab !== 'votes'
         ? 50
         : MIN_VOTES_COUNTED;
-      const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
-      const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
-      if (aHasPriorityVotes !== bHasPriorityVotes) return bHasPriorityVotes - aHasPriorityVotes;
-      // Unranked premieres go under the ranked shows, newest first.
-      if (!isRanked(a) || !isRanked(b)) return (isRanked(b) - isRanked(a)) || b.release.localeCompare(a.release) || a.id - b.id;
+      if (tab !== 'imdb') {
+        const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
+        const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
+        if (aHasPriorityVotes !== bHasPriorityVotes) return bHasPriorityVotes - aHasPriorityVotes;
+      }
+      // Unranked shows remain visible below ranked shows, newest first.
+      const aRanked = isRankedForTab(a, tab);
+      const bRanked = isRankedForTab(b, tab);
+      if (!aRanked || !bRanked) return (bRanked - aRanked) || b.release.localeCompare(a.release) || a.id - b.id;
       const scoreDifference = tabDef.f(b) - tabDef.f(a);
       if (scoreDifference !== 0) return scoreDifference;
       return (tab !== 'votes' && byVotes(a, b)) || a.id - b.id;
     });
-  list.forEach((m, i) => { m.rank = isRanked(m) ? i + 1 : 0; });
+  list.forEach((m, i) => { m.rank = isRankedForTab(m, tab) ? i + 1 : 0; });
   if (favOnly) list = list.filter(m => favs.has(m.id));
   if (streamOnly) list = list.filter(isStreaming);
   if (sort === 'date') list.sort((a, b) => b.release.localeCompare(a.release) || (a.rank || 1e9) - (b.rank || 1e9));
