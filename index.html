@@ -336,23 +336,60 @@ function loadMore() {
 
 async function render() {
   const gen = ++renderGen;
-  if (!activeTabs().some(t => t.k === tab)) tab = 'all';
+  if (!activeTabs().some(t => t.k === tab)) tab = 'all';      // e.g. a saved Rotten Tomatoes tab while OMDb has no RT scores for shows
   const tabDef = TABS.find(t => t.k === tab);
   const cut = cutoffDate() ? cutoffDate().toISOString().slice(0, 10) : '';
+  // Equal scores break by IMDb votes (more votes, more reliable), then by id.
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
-  let list = items.filter(m => m.release >= cut && passesLowVoteCoreGate(m) && (
-    tab === 'imdb'
-      ? hasNum(m.imdb)
-      : tab === 'votes' && months <= 12
-        ? hasNum(m.votes)
-        : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
-  )).sort((a, b) => {
+
+  // Identify shards for shows with < 1000 votes to check major platforms
+  const MAJOR_KEYS = new Set(['netflix', 'hulu', 'disney', 'max', 'prime', 'apple', 'paramount', 'peacock']);
+  const lowVoteShowShards = [...new Set(
+    items.filter(m => {
+      return !hasVotes(m) && m.release >= cut && !detail[m.id];
+    }).map(m => m.release.slice(0, 7))
+  )].filter(ym => !shards[ym]);
+
+  if (lowVoteShowShards.length) {
+    $('sentinel').textContent = 'Loading streaming info…'; 
+    $('sentinel').style.display = '';
+    for (let i = 0; i < lowVoteShowShards.length; i += 6) {
+      await Promise.all(lowVoteShowShards.slice(i, i + 6).map(loadShard));
+    }
+    if (gen !== renderGen) return;                     // a newer render replaced this one while files were loading
+  }
+
+  let list = items.filter(m => {
+    const baseFilter = m.release >= cut && (
+      tab === 'imdb'
+        ? hasNum(m.imdb) // Keep IMDb-rated shows visible; low-vote titles remain unranked.
+        : tab === 'votes' && months <= 12
+          ? hasNum(m.votes) // Keep low-vote titles visible below the 50-vote ranking threshold.
+          : (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m))
+    );
+    if (!baseFilter) return false;
+
+    // Filter out shows with < 1000 votes that are NOT on major platforms
+    if (!hasVotes(m)) {
+      const det = detail[m.id];
+      if (!det || !Array.isArray(det.stream)) return false;
+      const onMajor = det.stream.some(name => {
+        const key = providerKey(name);
+        const sv = SERVICES.find(x => x.re.test(key));
+        return sv && MAJOR_KEYS.has(sv.k);
+      });
+      if (!onMajor) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+      // Give shows with 50+ votes ranking priority in date-filter views of 12 months or less.
       const priorityVoteThreshold = months <= 12 ? 50 : MIN_VOTES_COUNTED;
       if (tab !== 'imdb') {
         const aHasPriorityVotes = hasNum(a.votes) && Number(a.votes) >= priorityVoteThreshold;
         const bHasPriorityVotes = hasNum(b.votes) && Number(b.votes) >= priorityVoteThreshold;
         if (aHasPriorityVotes !== bHasPriorityVotes) return bHasPriorityVotes - aHasPriorityVotes;
       }
+      // Unranked shows remain visible below ranked shows, newest first.
       const aRanked = isRankedForTab(a, tab);
       const bRanked = isRankedForTab(b, tab);
       if (!aRanked || !bRanked) return (bRanked - aRanked) || b.release.localeCompare(a.release) || a.id - b.id;
@@ -377,10 +414,10 @@ async function render() {
   lastLen = list.length;
   more = list.length > slice.length;
   const need = [...new Set(slice.filter(m => !detail[m.id]).map(m => m.release.slice(0, 7)))].filter(ym => !shards[ym]);
-  if (need.length) {
+  if (need.length) {                                   // fetch the month files these cards live in, 6 at a time
     $('sentinel').textContent = 'Loading…'; $('sentinel').style.display = '';
     for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(loadShard));
-    if (gen !== renderGen) return;
+    if (gen !== renderGen) return;                     // a newer render replaced this one while files were loading
   }
   grid.innerHTML = slice.filter(m => detail[m.id]).map(m => cardHtml({ ...detail[m.id], rank: m.rank }, tabDef)).join('');
   fitMore();
