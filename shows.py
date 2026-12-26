@@ -170,6 +170,15 @@ def ranked(m: dict) -> bool:
     return has_votes(m) or (m.get("rt") is not None and m.get("imdb") is not None)
 
 
+def window_start() -> str:
+    return add_months(TODAY.strftime("%Y-%m"), -RECENT_MONTHS) + "-01"
+
+
+def premiere(m: dict) -> bool:
+    """Premiered in the recent window, has an IMDb page and streams in the US: listed and kept even with no rating or votes."""
+    return bool(m.get("imdb_id") and m.get("stream")) and (m.get("release") or "") >= window_start()
+
+
 def build(d: dict, old: dict | None, o: dict | None) -> dict:
     it = dict(old or {})
     vids = [v for v in (d.get("videos") or {}).get("results", [])
@@ -235,7 +244,7 @@ def asked_no(it: dict) -> bool:
 
 def droppable(it: dict) -> bool:
     """True if the show fails the board rules AND is old enough that it will not change. Younger shows are kept."""
-    if age_days(it) < KEEP_DAYS:
+    if age_days(it) < KEEP_DAYS or premiere(it):
         return False
     if not it.get("imdb_id"):                      # TMDb-only: no IMDb page at all
         return True
@@ -245,12 +254,12 @@ def droppable(it: dict) -> bool:
 
 
 # ---------- storage: one file per premiere month ----------
-SCORE_COLS = ["id", "release", "rt", "imdb", "votes", "score", "st", "last"]
+SCORE_COLS = ["id", "release", "rt", "imdb", "votes", "score", "st", "last", "tt"]
 
 
 def score_row(m: dict) -> list:
     """One compact row per show for data/scores.json (st = 1 if on a US subscription/free-with-ads service, last = last aired date)."""
-    return [m["id"], m["release"], m.get("rt"), m.get("imdb"), m.get("votes"), m.get("score"), 1 if m.get("stream") else 0, m.get("last_air") or None]
+    return [m["id"], m["release"], m.get("rt"), m.get("imdb"), m.get("votes"), m.get("score"), 1 if m.get("stream") else 0, m.get("last_air") or None, 1 if m.get("imdb_id") else 0]
 
 
 class Store:
@@ -325,12 +334,17 @@ def stale(old) -> bool:
     return False
 
 
-def refresh(sid, store: Store, o: Omdb, hp=None):
-    if sid in store.skip:
+def refresh(sid, store: Store, o: Omdb, hp=None, again=False):
+    skipped = sid in store.skip
+    if skipped and not again:          # the recent job looks again: a skipped premiere may qualify now
         return
     d = tmdb(f"/tv/{sid}", append_to_response="videos,watch/providers,external_ids", language="en-US")
     if not d.get("id") or len(d.get("first_air_date") or "") < 10:
         return
+    if skipped:
+        if not premiere(build(d, None, None)):
+            return
+        store.skip.discard(sid)
     imdb_id = (d.get("external_ids") or {}).get("imdb_id") or ""
     old = store.month(d["first_air_date"][:7]).get(str(sid))
     due = stale(old) and bool(imdb_id)
@@ -350,19 +364,20 @@ def refresh(sid, store: Store, o: Omdb, hp=None):
 
 # ---------- jobs ----------
 def run_recent():
-    start = add_months(TODAY.strftime("%Y-%m"), -RECENT_MONTHS) + "-01"
+    start = window_start()
     q = {**base_query(), "first_air_date.lte": TODAY.isoformat(), "sort_by": "popularity.desc"}
     new_start = (TODAY - timedelta(days=NEW_DAYS)).isoformat()
     newest = list(discover(**q, **{"first_air_date.gte": new_start}))      # new premieres go first,
     rest = list(discover(**q, **{"first_air_date.gte": start}))[: RECENT_PAGES * 20]   # so they get OMDb first
-    seen = set(newest)
-    ids = newest + [i for i in rest if i not in seen]
+    streaming = list(discover(**q, watch_region="US", with_watch_monetization_types="flatrate|free|ads",   # every show in the
+                              **{"first_air_date.gte": start}))                                           # window on a US service
+    ids = list(dict.fromkeys(newest + rest + streaming))
     store, o = Store(), Omdb(min(RECENT_BUDGET, budget_left()))
     budget = o.left
     print(f"{len(ids)} shows since {start}; OMDb budget {budget}")
     try:
         for n, sid in enumerate(ids, 1):
-            refresh(sid, store, o)
+            refresh(sid, store, o, again=True)
             if n % 100 == 0:
                 checkpoint(store, o)
     finally:

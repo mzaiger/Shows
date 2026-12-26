@@ -125,7 +125,8 @@
 </main>
 <script>
 // IMDb votes count as a score from 1,000 up (MIN_VOTES_COUNTED, also set in shows.py). A show is on the board if it has a counted
-// vote total, or both a Rotten Tomatoes score and an IMDb rating. Every tab lists only shows that are on the board.
+// vote total, or both a Rotten Tomatoes score and an IMDb rating. Every tab lists shows that are on the board; the All tab
+// also lists streaming premieres from the last 12 months that have an IMDb page but are not on it yet.
 const MIN_VOTES_COUNTED = 1000;
 const hasNum = v => v != null && Number.isFinite(Number(v));
 const hasVotes = m => hasNum(m.votes) && Number(m.votes) >= MIN_VOTES_COUNTED;
@@ -158,6 +159,7 @@ let favOnly = pref('shows_favonly', '0') === '1';
 let streamOnly = pref('shows_streamonly', '0') === '1';
 const rentBuyNow = m => !!m.rentbuy;
 const isStreaming = m => m.st === 1 || (Array.isArray(m.stream) && m.stream.length > 0);
+const isPremiere = m => m.tt === 1 && isStreaming(m) && m.release >= new Date(Date.now() - 12 * 30.44 * 864e5).toISOString().slice(0, 10);
 let favs = new Set((() => { try { return JSON.parse(pref('shows_favs', '[]')); } catch { return []; } })());
 let index = null, items = [], shown = BATCH, lastKey = '', more = false, lastLen = 0, renderGen = 0;
 const detail = {};   // id -> full show (poster, summary, trailer...), filled from month files as cards are needed
@@ -191,7 +193,7 @@ async function loadData(force) {
   if (d && Array.isArray(d.rows)) {
     index = d;
     const c = Object.fromEntries(d.cols.map((k, i) => [k, i]));
-    items = d.rows.map(r => ({ id: r[c.id], release: r[c.release], rt: r[c.rt], imdb: r[c.imdb], votes: r[c.votes], score: r[c.score], st: r[c.st] }));
+    items = d.rows.map(r => ({ id: r[c.id], release: r[c.release], rt: r[c.rt], imdb: r[c.imdb], votes: r[c.votes], score: r[c.score], st: r[c.st], tt: r[c.tt] }));
   } else {
     // scores.json has not been built yet (no workflow has run since it was added): fall back to loading every month file.
     const idx = await getJson('data/index.json');
@@ -199,7 +201,7 @@ async function loadData(force) {
     if (idx) {
       const ms = idx.months.map(x => x.m).filter(ym => !shards[ym]);
       for (let i = 0; i < ms.length; i += 6) await Promise.all(ms.slice(i, i + 6).map(loadShard));
-      items = Object.values(detail).filter(m => m.release).map(m => ({ id: m.id, release: m.release, rt: m.rt, imdb: m.imdb, votes: m.votes, score: m.score, st: isStreaming(m) ? 1 : 0 }));
+      items = Object.values(detail).filter(m => m.release).map(m => ({ id: m.id, release: m.release, rt: m.rt, imdb: m.imdb, votes: m.votes, score: m.score, st: isStreaming(m) ? 1 : 0, tt: m.imdb_id ? 1 : 0 }));
     }
   }
   hasRt = items.filter(m => m.rt != null).length >= RT_MIN_SHOWS;
@@ -286,7 +288,7 @@ function cardHtml(m, tabDef) {
     <div class="thumb-wrap">${img}
       <label class="fav-toggle" title="Favorite"><input type="checkbox" class="fav-input" data-id="${m.id}" ${favs.has(m.id) ? 'checked' : ''}><span class="fav-star">★</span></label>
       ${isStreaming(m) ? `<div class="stream-pill" title="${esc(watchLinks(m).map(w => w.name).join(', '))}">▶ Streaming</div>` : rentBuyNow(m) ? `<div class="stream-pill rent" title="Available to rent or buy">Rent / Buy</div>` : ''}
-      <div class="rank-pill" title="${esc(tabDef.hint)}">#${m.rank}</div>
+      <div class="rank-pill" title="${esc(tabDef.hint)}">${m.rank ? '#' + m.rank : 'New'}</div>
     </div>
     <div class="body">
       <p class="title">${esc(m.title)}</p>
@@ -322,18 +324,20 @@ async function render() {
   const cut = cutoffDate() ? cutoffDate().toISOString().slice(0, 10) : '';
   // Equal scores break by IMDb votes (more votes, more reliable), then by id.
   const byVotes = (a, b) => (hasNum(b.votes) ? Number(b.votes) : -1) - (hasNum(a.votes) ? Number(a.votes) : -1);
-  let list = items.filter(m => m.release >= cut && isRanked(m) && tabDef.f(m) != null)
+  let list = items.filter(m => m.release >= cut && (isRanked(m) ? tabDef.f(m) != null : tab === 'all' && isPremiere(m)))
     .sort((a, b) => {
+      // Unranked premieres go under the ranked shows, newest first.
+      if (!isRanked(a) || !isRanked(b)) return (isRanked(b) - isRanked(a)) || b.release.localeCompare(a.release) || a.id - b.id;
       const scoreDifference = tabDef.f(b) - tabDef.f(a);
       if (scoreDifference !== 0) return scoreDifference;
       return (tab !== 'votes' && byVotes(a, b)) || a.id - b.id;
     });
-  list.forEach((m, i) => { m.rank = i + 1; });
+  list.forEach((m, i) => { m.rank = isRanked(m) ? i + 1 : 0; });
   if (favOnly) list = list.filter(m => favs.has(m.id));
   if (streamOnly) list = list.filter(isStreaming);
-  if (sort === 'date') list.sort((a, b) => b.release.localeCompare(a.release) || a.rank - b.rank);
+  if (sort === 'date') list.sort((a, b) => b.release.localeCompare(a.release) || (a.rank || 1e9) - (b.rank || 1e9));
 
-  $('count').textContent = `${list.length} show${list.length === 1 ? '' : 's'}${months ? ` premiered in the last ${span(months)}` : ''} · ranked by ${tabDef.hint.toLowerCase()}`;
+  $('count').textContent = `${list.length} show${list.length === 1 ? '' : 's'}${months ? ` premiered in the last ${span(months)}` : ''} · ranked by ${tabDef.hint.toLowerCase()}${list.some(m => !m.rank) ? ' · unrated premieres are marked New' : ''}`;
   const grid = $('grid');
   if (!list.length) {
     grid.innerHTML = `<div class="empty">${!index ? (location.protocol === 'file:' ? 'Browsers block this page from reading its data files when it is opened straight from disk. Open it through GitHub Pages, or run “python -m http.server” in this folder and visit http://localhost:8000.' : 'No data yet. Run the “Update recent shows” workflow once (Actions tab).') : favOnly ? 'No favorites in this window. Star a show to pin it here.' : streamOnly ? 'No streaming shows in this window yet. Streaming info is added on each daily update.' : 'No shows match this tab and time frame. Try a longer period or All.'}</div>`;

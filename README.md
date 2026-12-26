@@ -35,6 +35,7 @@ Add both under **Settings > Secrets and variables > Actions**. `TMDB_Key` can be
 
 * **Tabs:** All, Rotten Tomatoes, IMDb, Votes. Each single-score tab ranks shows by that score. All averages the available Rotten Tomatoes, IMDb and Votes scores with equal weight. **Rotten Tomatoes only appears once at least 10 shows have a Rotten Tomatoes score**, because OMDb often has none for TV series; until then the RT tab and the RT chip on the cards are hidden and the cards show two chips.
 * **On the board:** a show is listed (on every tab) if it has **1,000 or more IMDb votes** (`MIN_VOTES_COUNTED` in `index.html` and `shows.py`), or both a Rotten Tomatoes score and an IMDb rating.
+* **Premieres:** a show from the last 12 months with an IMDb page and a US streaming service is listed on the All tab (marked New, under the ranked shows) even with no rating or votes, and is not dropped while it is in that window.
 * **Time frame:** two rows based on premiere date (first air date). Top row: 1, 2, 3, 6, 12 months. Row under it: 2, 5, 10, 20 years and All.
 * **Sort:** Ranking or Newest. **★ Favorites** shows only starred shows (stored in your browser under `shows_favs`). **▶ Streaming** shows only shows on a US streaming service. Both work on every tab and together.
 * **Poster:** the TMDb poster URL (OMDb's poster if TMDb has none).
@@ -80,7 +81,7 @@ Both workflows share one concurrency group and commit with a rebase-and-retry lo
 
 `data/index.json`: `{"updated": ISO time, "months": [{"m": "2026-10", "n": 142}, ...]}` newest first.
 
-`data/scores.json`: `{"updated", "cols": ["id","release","rt","imdb","votes","score","st","last"], "rows": [[...], ...]}`.
+`data/scores.json`: `{"updated", "cols": ["id","release","rt","imdb","votes","score","st","last","tt"], "rows": [[...], ...]}`.
 
 `data/YYYY-MM.json`: `{"month", "updated", "items": [...]}`. Each item (same field names as the Movie Board where they overlap):
 
