@@ -264,19 +264,15 @@ function passesLowVoteCoreGate(m) {
 
 function watchLinks(m) {
   const t = encodeURIComponent(m.title), seen = new Set(), out = [];
-  const restrictCore = isLowVoteRecent(m);
   let other = false;
   (m.stream || []).forEach(n => {
-    if (restrictCore && !isCoreStreamName(n)) return;
     const key = providerKey(n), sv = SERVICES.find(x => x.re.test(key));
     if (!sv) { other = true; return; }
     if (seen.has(sv.k)) return;
     seen.add(sv.k);
     out.push({ href: sv.url(t), domain: sv.domain, img: sv.img, name: sv.name });
   });
-  if (!restrictCore && (other || !out.length)) {
-    out.push({ href: `https://www.justwatch.com/us/search?q=${t}`, domain: 'justwatch.com', name: 'JustWatch' });
-  }
+  if (other || !out.length) out.push({ href: `https://www.justwatch.com/us/search?q=${t}`, domain: 'justwatch.com', name: 'JustWatch' });
   return out;
 }
 
